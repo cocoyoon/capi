@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: capi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: capi_db
+      POSTGRES_USER: capi_user
+      POSTGRES_PASSWORD: capi_secure_password_2024
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+    networks:
+      - capi-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U capi_user -d capi_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # CAPI Backend Application
+  backend:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: capi-backend
+    restart: unless-stopped
+    environment:
+      # Database Configuration
+      DATABASE_URL: postgresql://capi_user:capi_secure_password_2024@postgres:5432/capi_db
+      MAX_CONNECTIONS: 10
+      CONNECTION_TIMEOUT: 30
+      POOL_TIMEOUT: 30
+      
+      # Server Configuration
+      HOST: 0.0.0.0
+      PORT: 8080
+      
+      # Pyth Network Configuration
+      PYTH_HERMES_URL: https://hermes.pyth.network
+      
+      # JWT Configuration (for future use)
+      JWT_SECRET: capi-super-secret-jwt-key-2024-production-ready
+      JWT_EXPIRATION: 86400
+      
+      # Logging
+      RUST_LOG: info,capi_backend=debug
+      
+      # Rate Limiting
+      RATE_LIMIT_REQUESTS: 1000
+      RATE_LIMIT_WINDOW: 60
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - capi-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  capi-network:
+    driver: bridge

@@ -1,0 +1,41 @@
+# Development overrides for docker-compose
+# This file is automatically loaded by docker-compose for development
+version: '3.8'
+
+services:
+  backend:
+    # Enable development mode
+    environment:
+      - RUST_LOG=debug,capi_backend=trace,sqlx=debug
+      - RUST_BACKTRACE=1
+    
+    # Volume mount for development (uncomment for hot reload during development)
+    # volumes:
+    #   - .:/app
+    #   - /app/target  # Exclude target directory
+    
+    # Override command for development (uncomment for development mode)
+    # command: ["cargo", "run"]
+    
+    # Development ports (if needed)
+    ports:
+      - "8080:8080"
+      - "9090:9090"  # Additional port for debugging/metrics if needed
+
+  postgres:
+    # Development environment variables
+    environment:
+      - POSTGRES_DB=capi_db
+      - POSTGRES_USER=capi_user
+      - POSTGRES_PASSWORD=capi_secure_password_2024
+    
+    # Additional development ports (if needed for direct DB access)
+    ports:
+      - "5432:5432"
+    
+    # Development volume for easy DB inspection
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+      # Uncomment for development SQL scripts
+      # - ./dev-scripts:/dev-scripts

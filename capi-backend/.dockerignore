@@ -1,0 +1,69 @@
+# Rust build artifacts
+target/
+**/target/
+
+# Cargo lock for libraries (keep for applications)
+# Cargo.lock
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Docker files (avoid recursion)
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Documentation
+*.md
+docs/
+
+# Test files
+tests/
+benches/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Environment files (will be handled via docker-compose)
+.env.local
+.env.*.local
+
+# Coverage reports
+coverage/
+lcov.info
+
+# Backup files
+*.bak
+*.backup
+
+# Editor files
+*.sublime-*
+.editorconfig
+
+# Development scripts
+scripts/dev/
+*.dev.sh
+
+# Local development database files
+*.db
+*.sqlite
+*.sqlite3
